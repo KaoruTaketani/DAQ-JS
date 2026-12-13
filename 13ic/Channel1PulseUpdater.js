@@ -26,20 +26,6 @@ export default class extends Operator {
             } else {
                 variables.channel1Destination.assign(Number.NaN)
             }
-            // this._tcpQueue.push('pulse?:1', (data, done) => {
-            //     console.log(`data: ${data}`)
-            //     const x = parseInt(data.split(' ')[1])
-            //     variables.channel1Pulse.assign(x)
-            //     done()
-            // })
-            // this._socketQueue.push((socket, done) => {
-            //     socket.once('data', data => {
-            //         console.log(`data: ${data}`)
-            //         const x = parseInt(data.split(' ')[1])
-            //         variables.channel1Pulse.assign(x)
-            //         done()
-            //     }).write(`pulse?:1`)
-            // })                
         }
     }
 }
