@@ -11,35 +11,36 @@ socket.onclose = () => {
         element.innerText = 'pulse motor'
     })(element.appendChild(document.createElement('legend')));
 
-    let clickedHref = '';
     const dialogElement = document.createElement('dialog');
+    const labelElement = dialogElement.appendChild(document.createElement('p'));
+    const inputElement = document.createElement('input');
+    let query = '';
+
     (element => {
         (element => {
+            element.type = 'number'
+            element.step = 'any'
+            element.style.margin = '10px'
+            element.style.width = '130px'
+        })(dialogElement.appendChild(inputElement));
+
+        (element => {
             element.type = 'button'
-            element.value = 'close'
+            element.value = 'ok'
             element.addEventListener('click', () => {
                 dialogElement.close()
-                inputElement.value = ''
+
+                const xhr = new XMLHttpRequest()
+                xhr.open('PUT', `/?${query}${inputElement.value}`)
+                xhr.send()
             })
         })(element.appendChild(document.createElement('input')));
-        const inputElement = document.createElement('input');
-        (element => {
-            element.style.marginLeft = '10px'
-            element.style.width = '100px'
-            element.style.marginRight = '10px'
-            element.focu
-        })(element.appendChild(inputElement));
+
         (element => {
             element.type = 'button'
-            element.value = 'set'
+            element.value = 'cancel'
             element.addEventListener('click', () => {
-                const xhr = new XMLHttpRequest()
-                const url = clickedHref.replace('#', '/?') + 'Destination=' + inputElement.value
-                xhr.open('PUT', url)
-                xhr.send()
-
                 dialogElement.close()
-                inputElement.value = ''
             })
         })(element.appendChild(document.createElement('input')));
     })(element.appendChild(dialogElement));
@@ -50,12 +51,30 @@ socket.onclose = () => {
         innerHTMLSocket.onmessage = (/** @type {MessageEvent} */event) => {
             element.innerHTML = event.data
         }
-        element.addEventListener('click', event => {
-            if (event.target.tagName !== 'A') return
+        // the links of setpoints and ranges carry href="#" only to look clickable
+        element.onclick = ev => {
+            if (/** @type {HTMLElement} */(ev.target).tagName === 'A') ev.preventDefault()
+        }
+        // mousedown, not click: the table is rebuilt every poll, which can swallow a click
+        element.onmousedown = ev => {
+            const clickedLink = /** @type {HTMLElement} */(ev.target)
+            if (clickedLink.tagName !== 'A') return
 
-            clickedHref = event.target.getAttribute('href')
+            const clickedCell = /** @type {HTMLTableCellElement} */(clickedLink.parentElement)
+            const clickedRow = /** @type {HTMLTableRowElement} */(clickedCell.parentElement)
+
+            const output = clickedRow.cells[0].innerText
+            if (clickedCell.cellIndex === 2) {
+                labelElement.innerText = `pulse of ${output}`
+                query = `${output}Destination=`
+            } else {
+                return
+            }
+            console.log(clickedRow.cells[1].innerText)
+            inputElement.value = clickedRow.cells[1].innerText
+            console.log(inputElement.value)
             dialogElement.showModal()
-        })
+        }
     })(element.appendChild(document.createElement('table')));
 })(document.body.appendChild(document.createElement('fieldset')));
 

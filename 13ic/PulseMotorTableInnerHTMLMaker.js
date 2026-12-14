@@ -32,8 +32,16 @@ export default class extends Operator {
                 '<tr><th>name</th><th>pulse</th><th>destination</th></tr>',
                 '</thead>',
                 '</body>',
-                `<tr><td>channel 1</td><td>${this._channel1Pulse}</td><td><a href="#channel1">${this._channel1Destination}</a></td></tr>`,
-                `<tr><td>channel 2</td><td>${this._channel2Pulse}</td><td><a href="#channel2">${this._channel2Destination}</a></td></tr>`,
+                ['<tr>',
+                    `<td>channel1</td>`,
+                    `<td align="right">${this._channel1Pulse}</td>`,
+                    `<td align="right"><a href="#">${this._channel1Destination}</a></td>`,
+                    `</tr>`].join(''),
+                [`<tr>`,
+                    `<td>channel2</td>`,
+                    `<td align="right">${this._channel2Pulse}</td>`,
+                    `<td align="right"><a href="#">${this._channel2Destination}</a></td>`,
+                    `</tr>`].join(''),
                 '</tbody>'
             ].join('')
             variables.pulseMotorTableInnerHTML.assign(innerHTML)
