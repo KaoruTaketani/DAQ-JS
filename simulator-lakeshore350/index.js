@@ -13,6 +13,7 @@ import ss from '../lib/ss.js'
 import c2d from '../lib/c2d.js'
 import series from '../lib/series.js'
 import feedback from '../lib/feedback.js'
+import clip from '../lib/clip.js'
 
 const port = 7777
 const dtInSeconds = 0.1
@@ -119,7 +120,7 @@ setInterval(() => {
         if (output.rampEnable && output.rampRateInKelvinsPerMinute > 0) {
             const step = output.rampRateInKelvinsPerMinute / 60 * dtInSeconds
             const difference = output.targetSetpointInKelvins - output.setpointInKelvins
-            output.setpointInKelvins += Math.sign(difference) * Math.min(Math.abs(difference), step)
+            output.setpointInKelvins += clip(difference, -step, step)
         } else {
             output.setpointInKelvins = output.targetSetpointInKelvins
         }
@@ -138,8 +139,10 @@ setInterval(() => {
         const xc = output.controllerState ?? [0, 0]
         const percent = K.C[0][0] * xc[0] + K.C[0][1] * xc[1] + K.D[0][0] * error
         const controllerState = K.A.map((row, i) => row[0] * xc[0] + row[1] * xc[1] + K.B[i][0] * error)
+        const heaterOutputInPercent = clip(percent, 0, 100)
+        const isSaturated = heaterOutputInPercent !== percent
         const isAlone = outputs.every(other => other === output || other.input !== output.input || !isHeating(other))
-        if (0 <= percent && percent <= 100 && isAlone) {
+        if (!isSaturated && isAlone) {
             // linear: step controller and plant together as the closed loop
             const G = plant(input)
             const T = feedback(series(series(output.controller, wattsPerPercent(output)), G), 1)
@@ -156,10 +159,8 @@ setInterval(() => {
 
         // saturated (or sharing the input with another heater): clamp the heater and
         // hold the integrator (clamping anti-windup), the derivative filter goes on
-        output.heaterOutputInPercent = Math.min(100, Math.max(0, percent))
-        output.controllerState = percent === output.heaterOutputInPercent
-            ? controllerState
-            : [xc[0], controllerState[1]]
+        output.heaterOutputInPercent = heaterOutputInPercent
+        output.controllerState = isSaturated ? [xc[0], controllerState[1]] : controllerState
         powers.set(output.input, (powers.get(output.input) ?? 0) + wattsPerPercent(output) * output.heaterOutputInPercent)
     }
     for (const [name, input] of inputs) {
@@ -292,7 +293,7 @@ const handle = command => {
             return output ? `${output.mode},${'ABCD'.indexOf(output.input) + 1},${output.powerUpEnable}` : undefined
         case 'MOUT':
             if (output && !Number.isNaN(numberAt(1))) {
-                output.manualOutputInPercent = Math.min(100, Math.max(0, numberAt(1)))
+                output.manualOutputInPercent = clip(numberAt(1), 0, 100)
             }
             return undefined
         case 'MOUT?':
