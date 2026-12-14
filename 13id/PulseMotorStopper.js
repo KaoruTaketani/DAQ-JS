@@ -14,14 +14,7 @@ export default class extends Operator {
             this._operation()
         })
         this._operation = () => {
-            // this._tcpQueue.push((socket, done) => {
-            //     socket.once('data', data => {
-            //         console.log(`stop response: ${data}`)
-
-            //         variables.channel2Destination.assign(Number.NaN)
-            //         done()
-            //     }).write(`stop:${this._stopChannel}`)
-            // })
+            this._tcpQueue.push(`stop:${this._stopChannel}`)
         }
     }
 }
