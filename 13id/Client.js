@@ -6,92 +6,86 @@ socket.onclose = () => {
     document.body.innerHTML = "the connection was closed by the server."
 }
 
+
+(element => {
+    element.type = 'button'
+    element.value = 'stop'
+    element.style.width = '130px'
+    element.onclick = () => {
+        const xhr = new XMLHttpRequest()
+        xhr.open('PUT', '/?stopChannel=2')
+        xhr.send()
+    }
+    url.pathname = 'stopButtonDisabled'
+    const disabledSocket = new WebSocket(url)
+    disabledSocket.onmessage = event => {
+        element.disabled = event.data
+    }
+})(document.body.appendChild(document.createElement('input')));
+
+const dialogElement = document.createElement('dialog');
+const labelElement = dialogElement.appendChild(document.createElement('p'));
+const inputElement = document.createElement('input');
+let query = '';
+
 (element => {
     (element => {
-        element.innerText = 'pulse motor'
-    })(element.appendChild(document.createElement('legend')));
+        element.type = 'number'
+        element.step = 'any'
+        element.style.margin = '10px'
+        element.style.width = '130px'
+    })(dialogElement.appendChild(inputElement));
 
     (element => {
         element.type = 'button'
-        element.value = 'stop'
-        element.style.width = '130px'
-        element.onclick = () => {
+        element.value = 'ok'
+        element.addEventListener('click', () => {
+            dialogElement.close()
+
             const xhr = new XMLHttpRequest()
-            xhr.open('PUT', '/?stopChannel=2')
+            xhr.open('PUT', `/?${query}${inputElement.value}`)
             xhr.send()
-        }
-        url.pathname = 'stopButtonDisabled'
-        const disabledSocket = new WebSocket(url)
-        disabledSocket.onmessage = event => {
-            element.disabled = event.data
-        }
+        })
     })(element.appendChild(document.createElement('input')));
 
-    const dialogElement = document.createElement('dialog');
-    const labelElement = dialogElement.appendChild(document.createElement('p'));
-    const inputElement = document.createElement('input');
-    let query = '';
-
     (element => {
-        (element => {
-            element.type = 'number'
-            element.step = 'any'
-            element.style.margin = '10px'
-            element.style.width = '130px'
-        })(dialogElement.appendChild(inputElement));
+        element.type = 'button'
+        element.value = 'cancel'
+        element.addEventListener('click', () => {
+            dialogElement.close()
+        })
+    })(element.appendChild(document.createElement('input')));
+})(document.body.appendChild(dialogElement));
 
-        (element => {
-            element.type = 'button'
-            element.value = 'ok'
-            element.addEventListener('click', () => {
-                dialogElement.close()
+(element => {
+    url.pathname = 'pulseMotorTableInnerHTML'
+    const innerHTMLSocket = new WebSocket(url)
+    innerHTMLSocket.onmessage = (/** @type {MessageEvent} */event) => {
+        element.innerHTML = event.data
+    }
+    // the links of setpoints and ranges carry href="#" only to look clickable
+    element.onclick = ev => {
+        if (/** @type {HTMLElement} */(ev.target).tagName === 'A') ev.preventDefault()
+    }
+    // mousedown, not click: the table is rebuilt every poll, which can swallow a click
+    element.onmousedown = ev => {
+        const clickedLink = /** @type {HTMLElement} */(ev.target)
+        if (clickedLink.tagName !== 'A') return
 
-                const xhr = new XMLHttpRequest()
-                xhr.open('PUT', `/?${query}${inputElement.value}`)
-                xhr.send()
-            })
-        })(element.appendChild(document.createElement('input')));
+        const clickedCell = /** @type {HTMLTableCellElement} */(clickedLink.parentElement)
+        const clickedRow = /** @type {HTMLTableRowElement} */(clickedCell.parentElement)
 
-        (element => {
-            element.type = 'button'
-            element.value = 'cancel'
-            element.addEventListener('click', () => {
-                dialogElement.close()
-            })
-        })(element.appendChild(document.createElement('input')));
-    })(element.appendChild(dialogElement));
-
-    (element => {
-        url.pathname = 'pulseMotorTableInnerHTML'
-        const innerHTMLSocket = new WebSocket(url)
-        innerHTMLSocket.onmessage = (/** @type {MessageEvent} */event) => {
-            element.innerHTML = event.data
+        const output = clickedRow.cells[0].innerText
+        if (clickedCell.cellIndex === 2) {
+            labelElement.innerText = `pulse of ${output}`
+            query = `${output}Destination=`
+        } else {
+            return
         }
-        // the links of setpoints and ranges carry href="#" only to look clickable
-        element.onclick = ev => {
-            if (/** @type {HTMLElement} */(ev.target).tagName === 'A') ev.preventDefault()
-        }
-        // mousedown, not click: the table is rebuilt every poll, which can swallow a click
-        element.onmousedown = ev => {
-            const clickedLink = /** @type {HTMLElement} */(ev.target)
-            if (clickedLink.tagName !== 'A') return
+        inputElement.value = clickedRow.cells[1].innerText
+        dialogElement.showModal()
+    }
+})(document.body.appendChild(document.createElement('table')));
 
-            const clickedCell = /** @type {HTMLTableCellElement} */(clickedLink.parentElement)
-            const clickedRow = /** @type {HTMLTableRowElement} */(clickedCell.parentElement)
-
-            const output = clickedRow.cells[0].innerText
-            if (clickedCell.cellIndex === 2) {
-                labelElement.innerText = `pulse of ${output}`
-                query = `${output}Destination=`
-            } else {
-                return
-            }
-            console.log(clickedRow.cells[1].innerText)
-            inputElement.value = clickedRow.cells[1].innerText
-            console.log(inputElement.value)
-            dialogElement.showModal()
-        }
-    })(element.appendChild(document.createElement('table')));
-})(document.body.appendChild(document.createElement('fieldset')));
 
 
