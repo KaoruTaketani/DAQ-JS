@@ -4,13 +4,13 @@ import HTTPPutHandler from '../13/HTTPPutHandler.js'
 import HTTPServerSetupper from '../13/HTTPServerSetupper.js'
 import HTTPUpgradeHandler from '../13/HTTPUpgradeHandler.js'
 import TCPQueue from '../13ia/TCPQueue.js'
-import Channel1PulseUpdater from './Channel1PulseUpdater.js'
-import Channel2Mover from './Channel2Mover.js'
-import Channel2PulseUpdater from './Channel2PulseUpdater.js'
+import Channel1Mover from '../13ic/Channel1Mover.js'
+import Channel1PulseUpdater from '../13ic/Channel1PulseUpdater.js'
+import Channel2Mover from '../13ic/Channel2Mover.js'
+import Channel2PulseUpdater from '../13ic/Channel2PulseUpdater.js'
+import PulseMotorTableInnerHTMLMaker from '../13ic/PulseMotorTableInnerHTMLMaker.js'
 import PulseMotorStopper from './PulseMotorStopper.js'
-import PulseMotorTableInnerHTMLMaker from './PulseMotorTableInnerHTMLMaker.js'
 import Variables from './Variables.js'
-import Channel1Mover from './Channel1Mover.js'
 
 const variables = new Variables()
 

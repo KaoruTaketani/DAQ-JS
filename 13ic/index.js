@@ -4,13 +4,12 @@ import HTTPPutHandler from '../13/HTTPPutHandler.js'
 import HTTPServerSetupper from '../13/HTTPServerSetupper.js'
 import HTTPUpgradeHandler from '../13/HTTPUpgradeHandler.js'
 import TCPQueue from '../13ia/TCPQueue.js'
+import Channel1Mover from './Channel1Mover.js'
 import Channel1PulseUpdater from './Channel1PulseUpdater.js'
 import Channel2Mover from './Channel2Mover.js'
 import Channel2PulseUpdater from './Channel2PulseUpdater.js'
-import PulseMotorStopper from './PulseMotorStopper.js'
 import PulseMotorTableInnerHTMLMaker from './PulseMotorTableInnerHTMLMaker.js'
 import Variables from './Variables.js'
-import Channel1Mover from './Channel1Mover.js'
 
 const variables = new Variables()
 
@@ -22,7 +21,6 @@ new Channel1PulseUpdater(variables)
 new Channel1Mover(variables)
 new Channel2PulseUpdater(variables)
 new Channel2Mover(variables)
-new PulseMotorStopper(variables)
 new PulseMotorTableInnerHTMLMaker(variables)
 
 variables.httpServer.assign(new Server())
