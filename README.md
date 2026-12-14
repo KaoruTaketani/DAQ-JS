@@ -116,7 +116,9 @@
 
 [13.i.c Pulse Destination](./13ic/README.md)
 
-[13.i.d Position Destination](./13id/README.md)
+[13.i.d Stop](./13id/README.md)
+
+[13.i.e Position Destination](./13ie/README.md)
 
 13.j Test
 
