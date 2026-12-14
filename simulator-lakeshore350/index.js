@@ -3,15 +3,15 @@
 // CR/LF, several commands per line separated by ';', set commands give no reply.
 // A simple thermal model (heat capacity + link to a cold bath) is driven by the
 // simulated heater outputs, so closed-loop PID control and setpoint ramps behave
-// plausibly. The models are matlab-like: each input is a plant
-// c2d(ss(...), Ts), each heater a pid(...), and the closed loop is
+// plausibly. The models are matlab-like and continuous-time: each input is a
+// plant ss(...), each heater a pid(...), and the closed loop is
 // feedback(series(series(C, wattsPerPercent), G), 1) while the heater is within
 // 0 to 100 %; when it saturates the plant is driven by the clamped heater instead.
-// Every model is advanced by one sample with lsim over t = [0, Ts], taking x[1].
+// Every model is advanced by one tick with lsim over t = [0, Ts], taking x[1];
+// lsim discretizes it with a zero-order hold, so inputs are held during a tick.
 import { Server } from 'net'
 import pid from '../lib/pid.js'
 import ss from '../lib/ss.js'
-import c2d from '../lib/c2d.js'
 import series from '../lib/series.js'
 import feedback from '../lib/feedback.js'
 import clip from '../lib/clip.js'
@@ -60,7 +60,8 @@ const outputs = ['A', 'B'].map(input => ({
     setpointInKelvins: 300, targetSetpointInKelvins: 300,
     rampEnable: 0, rampRateInKelvinsPerMinute: 10,
     p: 50, i: 20, d: 0,
-    controller: pid(0, 0, 0, 0, dtInSeconds, { IFormula: 'BackwardEuler', DFormula: 'BackwardEuler' }),
+    // continuous time; the derivative is filtered with Tf of one tick
+    controller: pid(0, 0, 0, dtInSeconds),
     controllerState: undefined,
     manualOutputInPercent: 0, heaterOutputInPercent: 0,
 }))
@@ -89,15 +90,15 @@ const resetOutputs = () => {
 }
 
 /**
- * Discrete-time plant from heater power in W to the temperature above the bath in K:
- * C dT/dt = P - G T, sampled with a zero-order hold.
+ * Continuous-time plant from heater power in W to the temperature above the bath in K:
+ * C dT/dt = P - G T.
  * @param {Input} input
  * @returns {import('../lib/ss.js').SS}
  */
 const plant = input => {
     const C = input.heatCapacityInJoulesPerKelvin
     const G = input.conductanceInWattsPerKelvin
-    return c2d(ss([[-G / C]], [[1 / C]], [[1]], [[0]]), dtInSeconds, 'zoh')
+    return ss([[-G / C]], [[1 / C]], [[1]], [[0]])
 }
 
 /**
