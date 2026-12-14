@@ -59,7 +59,7 @@ const outputs = ['A', 'B'].map(input => ({
     mode: 1, input, powerUpEnable: 0, range: 0,
     setpointInKelvins: 300, targetSetpointInKelvins: 300,
     rampEnable: 0, rampRateInKelvinsPerMinute: 10,
-    p: 50, i: 20, d: 0,
+    p: 100, i: 5, d: 0,
     // continuous time; the derivative is filtered with Tf of one tick
     controller: pid(0, 0, 0, dtInSeconds),
     controllerState: undefined,
