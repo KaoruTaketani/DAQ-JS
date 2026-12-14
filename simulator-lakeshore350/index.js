@@ -7,6 +7,7 @@
 // c2d(ss(...), Ts), each heater a pid(...), and the closed loop is
 // feedback(series(series(C, wattsPerPercent), G), 1) while the heater is within
 // 0 to 100 %; when it saturates the plant is driven by the clamped heater instead.
+// Every model is advanced by one sample with lsim over t = [0, Ts], taking x[1].
 import { Server } from 'net'
 import pid from '../lib/pid.js'
 import ss from '../lib/ss.js'
@@ -14,6 +15,7 @@ import c2d from '../lib/c2d.js'
 import series from '../lib/series.js'
 import feedback from '../lib/feedback.js'
 import clip from '../lib/clip.js'
+import lsim from '../lib/lsim.js'
 
 const port = 7777
 const dtInSeconds = 0.1
@@ -134,11 +136,9 @@ setInterval(() => {
         }
 
         const error = output.setpointInKelvins - input.temperatureInKelvins
-        // controller K: u = C x + D e, x[k+1] = A x + B e
-        const K = ss(output.controller)
+        // controller: output u[k] = y[0] and next states x[k+1] = x[1]
         const xc = output.controllerState ?? [0, 0]
-        const percent = K.C[0][0] * xc[0] + K.C[0][1] * xc[1] + K.D[0][0] * error
-        const controllerState = K.A.map((row, i) => row[0] * xc[0] + row[1] * xc[1] + K.B[i][0] * error)
+        const [[percent], , [, controllerState]] = lsim(output.controller, [error, error], [0, dtInSeconds], xc)
         const heaterOutputInPercent = clip(percent, 0, 100)
         const isSaturated = heaterOutputInPercent !== percent
         const isAlone = outputs.every(other => other === output || other.input !== output.input || !isHeating(other))
@@ -146,10 +146,10 @@ setInterval(() => {
             // linear: step controller and plant together as the closed loop
             const G = plant(input)
             const T = feedback(series(series(output.controller, wattsPerPercent(output)), G), 1)
-            // closed loop T: x[k+1] = A x + B r with x = [controller states; plant state]
+            // closed loop T with x = [controller states; plant state]
             const x = [...xc, input.temperatureInKelvins - bathTemperatureInKelvins]
             const r = output.setpointInKelvins - bathTemperatureInKelvins
-            const next = T.A.map((row, i) => row.reduce((sum, a, j) => sum + a * x[j], T.B[i][0] * r))
+            const [, , [, next]] = lsim(T, [r, r], [0, dtInSeconds], x)
             output.controllerState = next.slice(0, 2)
             input.temperatureInKelvins = next[2] + bathTemperatureInKelvins
             output.heaterOutputInPercent = percent
@@ -167,10 +167,10 @@ setInterval(() => {
         if (closedInputs.has(name)) {
             continue
         }
-        // plant G: x[k+1] = A x + B P with x = temperature above the bath
-        const G = plant(input)
-        const x = input.temperatureInKelvins - bathTemperatureInKelvins
-        input.temperatureInKelvins = G.A[0][0] * x + G.B[0][0] * (powers.get(name) ?? 0) + bathTemperatureInKelvins
+        // plant with x = temperature above the bath
+        const power = powers.get(name) ?? 0
+        const [, , [, [x]]] = lsim(plant(input), [power, power], [0, dtInSeconds], [input.temperatureInKelvins - bathTemperatureInKelvins])
+        input.temperatureInKelvins = x + bathTemperatureInKelvins
     }
 }, dtInSeconds * 1000)
 
