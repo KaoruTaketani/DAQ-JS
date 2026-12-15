@@ -7,7 +7,7 @@ export default class extends ListenableString {
         queue.addListener(arg => { this._queue = arg })
     }
     assign(arg) {
-        this._queue.push(arg)
         super.assign(arg)
+        this._queue.push(arg)
     }
 }

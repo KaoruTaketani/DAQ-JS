@@ -1,12 +1,17 @@
 import ListenableObject from '../13/ListenableObject.js'
-import Variables from '../13ia/Variables.js'
+import RemoteNumber from '../13ia/RemoteNumber.js'
+import RequestString from '../13ia/RequestString.js'
 
-export default class extends Variables {
+export default class {
     constructor() {
-        super()
-
         this.visaQueue = new ListenableObject()
-        this.visaResponse = new ListenableObject()
+        this.response = new ListenableObject()
+ 
+        this.channel1Request = new RequestString(this.visaQueue)
+        this.channel2Request = new RequestString(this.visaQueue)
+
+        this.channel1Pulse = new RemoteNumber(this.channel1Request, data => parseInt(data.split(' ')[1]), this.response)
+        this.channel2Pulse = new RemoteNumber(this.channel2Request, data => parseInt(data.split(' ')[1]), this.response)
     }
 }
 
