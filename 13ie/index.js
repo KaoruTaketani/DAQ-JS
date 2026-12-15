@@ -16,6 +16,8 @@ import SlitCenterInMillimetersUpdater from './SlitCenterInMillimetersUpdater.js'
 import SlitCenterDestinationUpdater from './SlitCenterDestinationUpdater.js'
 import SlitWidthDestinationUpdater from './SlitWidthDestinationUpdater.js'
 import SlitWidthInMillimetersUpdater from './SlitWidthInMillimetersUpdater.js'
+import SlitWidthMover from './SlitWidthMover.js'
+import SlitCenterMover from './SlitCenterMover.js'
 
 const variables = new Variables()
 
@@ -31,8 +33,10 @@ new PulseMotorStopper(variables)
 new PulseMotorTableInnerHTMLMaker(variables)
 new SlitCenterInMillimetersUpdater(variables)
 new SlitCenterDestinationUpdater(variables)
+new SlitCenterMover(variables)
 new SlitWidthInMillimetersUpdater(variables)
 new SlitWidthDestinationUpdater(variables)
+new SlitWidthMover(variables)
 new SlitTableInnerHTMLMaker(variables)
 
 variables.httpServer.assign(new Server())

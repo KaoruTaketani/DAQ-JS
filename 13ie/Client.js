@@ -104,6 +104,40 @@ socket.onclose = () => {
         element.innerText = 'slit'
     })(element.appendChild(document.createElement('legend')));
 
+    const dialogElement = document.createElement('dialog');
+    const labelElement = dialogElement.appendChild(document.createElement('p'));
+    const inputElement = document.createElement('input');
+    let query = '';
+
+    (element => {
+        (element => {
+            element.type = 'number'
+            element.step = 'any'
+            element.style.margin = '10px'
+            element.style.width = '130px'
+        })(dialogElement.appendChild(inputElement));
+
+        (element => {
+            element.type = 'button'
+            element.value = 'ok'
+            element.addEventListener('click', () => {
+                dialogElement.close()
+
+                const xhr = new XMLHttpRequest()
+                xhr.open('PUT', `/?${query}${inputElement.value}`)
+                xhr.send()
+            })
+        })(element.appendChild(document.createElement('input')));
+
+        (element => {
+            element.type = 'button'
+            element.value = 'cancel'
+            element.addEventListener('click', () => {
+                dialogElement.close()
+            })
+        })(element.appendChild(document.createElement('input')));
+    })(element.appendChild(dialogElement));
+
     (element => {
         url.pathname = 'slitTableInnerHTML'
         const innerHTMLSocket = new WebSocket(url)
@@ -116,24 +150,23 @@ socket.onclose = () => {
         }
         // mousedown, not click: the table is rebuilt every poll, which can swallow a click
         element.onmousedown = ev => {
-            // const clickedLink = /** @type {HTMLElement} */(ev.target)
-            // if (clickedLink.tagName !== 'A') return
+            const clickedLink = /** @type {HTMLElement} */(ev.target)
+            if (clickedLink.tagName !== 'A') return
 
-            // const clickedCell = /** @type {HTMLTableCellElement} */(clickedLink.parentElement)
-            // const clickedRow = /** @type {HTMLTableRowElement} */(clickedCell.parentElement)
+            const clickedCell = /** @type {HTMLTableCellElement} */(clickedLink.parentElement)
+            const clickedRow = /** @type {HTMLTableRowElement} */(clickedCell.parentElement)
 
-            // const output = clickedRow.cells[0].innerText
-            // if (clickedCell.cellIndex === 2) {
-            //     labelElement.innerText = `pulse of ${output}`
-            //     query = `${output}Destination=`
-            // } else {
-            //     return
-            // }
-            // inputElement.value = clickedRow.cells[1].innerText
-            // dialogElement.showModal()
+            const output = clickedRow.cells[0].innerText
+            if (clickedCell.cellIndex === 2) {
+                labelElement.innerText = `destination of ${output}`
+                query = `slit${output}Destination=`
+            } else {
+                return
+            }
+            inputElement.value = clickedRow.cells[1].innerText
+            dialogElement.showModal()
         }
     })(element.appendChild(document.createElement('table')));
-
 })(document.body.appendChild(document.createElement('fieldset')));
 
 
