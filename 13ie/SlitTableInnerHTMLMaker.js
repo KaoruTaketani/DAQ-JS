@@ -29,18 +29,20 @@ export default class extends Operator {
         this._operation = () => {
             const innerHTML = [
                 '<thead>',
-                '<tr><th>name</th><th>pulse</th><th>destination</th></tr>',
+                '<tr><th>key</th><th>value</th><th>destination</th><th>unit</th></tr>',
                 '</thead>',
                 '</body>',
                 ['<tr>',
                     `<td>center</td>`,
                     `<td align="right">${this._slitCenterInMillimeters}</td>`,
                     `<td align="right"><a href="#">${this._slitCenterDestination}</a></td>`,
+                    `<td>mm</td>`,
                     `</tr>`].join(''),
                 [`<tr>`,
                     `<td>width</td>`,
                     `<td align="right">${this._slitWidthInMillimeters}</td>`,
                     `<td align="right"><a href="#">${this._slitWidthDestination}</a></td>`,
+                    `<td>mm</td>`,
                     `</tr>`].join(''),
                 '</tbody>'
             ].join('')
