@@ -6,14 +6,15 @@ export default class extends Operator {
      */
     constructor(variables) {
         super()
-        /** @type {number} */
-        this._xDestination
-        variables.widthDestination.addListener(arg => {
-            this._xDestination = arg
+        this._channel2Destination
+        variables.channel2Destination.addListener(arg => {
+            this._channel2Destination = arg
             this._operation()
         })
         this._operation = () => {
-            variables.centerDestinationInnerText.assign(`${this._xDestination}`)
+            if (!Number.isNaN(this._channel2Destination)) return
+
+            variables.slitCenterDestination.assign(Number.NaN)
         }
     }
 }

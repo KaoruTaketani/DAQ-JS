@@ -11,6 +11,11 @@ import PulseMotorTableInnerHTMLMaker from '../13ic/PulseMotorTableInnerHTMLMaker
 import PulseMotorStopper from '../13id/PulseMotorStopper.js'
 import TCPQueue from '../13ia/TCPQueue.js'
 import Variables from './Variables.js'
+import SlitTableInnerHTMLMaker from './SlitTableInnerHTMLMaker.js'
+import SlitCenterInMillimetersUpdater from './SlitCenterInMillimetersUpdater.js'
+import SlitCenterDestinationUpdater from './SlitCenterDestinationUpdater.js'
+import SlitWidthDestinationUpdater from './SlitWidthDestinationUpdater.js'
+import SlitWidthInMillimetersUpdater from './SlitWidthInMillimetersUpdater.js'
 
 const variables = new Variables()
 
@@ -24,10 +29,19 @@ new Channel2PulseUpdater(variables)
 new Channel2Mover(variables)
 new PulseMotorStopper(variables)
 new PulseMotorTableInnerHTMLMaker(variables)
+new SlitCenterInMillimetersUpdater(variables)
+new SlitCenterDestinationUpdater(variables)
+new SlitWidthInMillimetersUpdater(variables)
+new SlitWidthDestinationUpdater(variables)
+new SlitTableInnerHTMLMaker(variables)
 
 variables.httpServer.assign(new Server())
 variables.channel1Destination.assign(Number.NaN)
 variables.channel2Destination.assign(Number.NaN)
+variables.slitCenterPulsePerUnit.assign(500)
+variables.slitCenterOffsetPulse.assign(150)
+variables.slitWidthPulsePerUnit.assign(500)
+variables.slitWidthOffsetPulse.assign(-35)
 const queue = new TCPQueue(3004, 'localhost', variables.response)
 queue.push('pulse?:A:5')
 queue.push('pulse?:A:6')

@@ -6,13 +6,17 @@ export default class extends Operator {
      */
     constructor(variables) {
         super()
+        this._slitCenterOffsetPulse
+        variables.slitCenterOffsetPulse.addListener(arg => { this._slitCenterOffsetPulse = arg })
+        this._slitCenterPulsePerUnit
+        variables.slitCenterPulsePerUnit.addListener(arg => { this._slitCenterPulsePerUnit = arg })
         this._channel2Pulse
         variables.channel2Pulse.addListener(arg => {
             this._channel2Pulse = arg
             this._operation()
         })
         this._operation = () => {
-            variables.centerInMillimeters.assign(this._channel2Pulse * 500 + 0.5)
+            variables.slitCenterInMillimeters.assign((this._channel2Pulse - this._slitCenterOffsetPulse) / this._slitCenterPulsePerUnit)
         }
     }
 }
