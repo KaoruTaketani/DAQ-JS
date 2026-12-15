@@ -8,10 +8,6 @@ const variables = new Variables()
 new Channel1PulseListener(variables)
 new Channel2PulseListener(variables)
 
-const queue = new TCPQueue(3004, 'localhost', variables.response)
-
-queue.push('pulse?:A:5')
-queue.push('pulse?:A:6')
-queue.push('pulse?:B:5')
-
-variables.tcpQueue.assign(queue)
+variables.tcpQueue.assign(new TCPQueue(3004, 'localhost', variables.response))
+variables.channel1Request.assign('pulse?:A:5')
+variables.channel2Request.assign('pulse?:A:6')
