@@ -39,7 +39,7 @@ export default class {
                             // @ts-ignore undefined is acceptable in the following code
                             const value = data[key]
 
-                            if (typeof value === 'object') {
+                            if (typeof value === 'object' && value !== null) {
                                 return '<td>"' + Object.values(value).map(v => v.toString()).join(' ') + '"</td>'
                             } else if (Number.isInteger(value)) {
                                 return `<td>${value.toLocaleString()}</td>`
@@ -63,7 +63,7 @@ export default class {
                             // @ts-ignore undefined is acceptable in the following code
                             const value = data[key]
 
-                            if (typeof value === 'object') {
+                            if (typeof value === 'object' && value !== null) {
                                 return '"' + Object.values(value).map(v => v.toString()).join(' ') + '"'
                             } else {
                                 return value
