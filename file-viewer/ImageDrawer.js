@@ -146,6 +146,13 @@ export default class {
                 this._dataset.shape[1] * (xmax - xmin) / dx,
                 this._dataset.shape[0] * (ymax - ymin) / dy
             ]
+            // createImageBitmap truncates the crop rect to integers (NaN and Infinity become 0)
+            // and rejects a crop width or height of 0, e.g. while a limit field is empty,
+            // when min === max, when the dataset lims have equal ends, or when the dataset is empty
+            if (!rect.every(Number.isFinite) || Math.trunc(rect[2]) === 0 || Math.trunc(rect[3]) === 0) {
+                console.warn('ImageDrawer: crop rect is empty, image not drawn', rect)
+                return
+            }
             imcrop(im, rect).then(im => {
                 this._canvasContext.drawImage(
                     im,
@@ -158,7 +165,7 @@ export default class {
             })
             const x = colon(0, 256)
             const y = new Array(256).fill(0)
-            console.log(rect)
+            // console.log(rect)
             // im.data.forEach(value => {
             //         y[value]++
             // })
