@@ -82,7 +82,7 @@ router.get('/table', (req, res) => {
         res.send([
             '<thead>',
             '<tr>',
-            Object.keys(channelEvents[0]).map(key => `<th>${key}</th>`).join(''),
+            Object.keys(channelEvents.find(e => e) ?? {}).map(key => `<th>${key}</th>`).join(''),
             '</tr>',
             '</thead>',
             '<tbody align="right">',
@@ -139,7 +139,7 @@ router.get('/table', (req, res) => {
         res.send([
             '<thead>',
             '<tr>',
-            Object.keys(timerEvents[0]).map(key => `<th>${key}</th>`).join(''),
+            Object.keys(timerEvents.find(e => e) ?? {}).map(key => `<th>${key}</th>`).join(''),
             '</tr>',
             '</thead>',
             '<tbody align="right">',
@@ -197,7 +197,7 @@ router.get('/table', (req, res) => {
         res.send([
             '<thead>',
             '<tr>',
-            Object.keys(timerEvents[0]).map(key => `<th>${key}</th>`).join(''),
+            Object.keys(timerEvents.find(e => e) ?? {}).map(key => `<th>${key}</th>`).join(''),
             '</tr>',
             '</thead>',
             '<tbody align="right">',
@@ -265,7 +265,7 @@ router.get('/table', (req, res) => {
         res.send([
             '<thead>',
             '<tr>',
-            Object.keys(pariedlEvents[0]).map(key => `<th>${key}</th>`).join(''),
+            Object.keys(pariedlEvents.find(e => e) ?? {}).map(key => `<th>${key}</th>`).join(''),
             '</tr>',
             '</thead>',
             '<tbody align="right">',
@@ -333,7 +333,7 @@ router.get('/table', (req, res) => {
         res.send([
             '<thead>',
             '<tr>',
-            Object.keys(neutronEvents[0]).map(key => `<th>${key}</th>`).join(''),
+            Object.keys(neutronEvents.find(e => e) ?? {}).map(key => `<th>${key}</th>`).join(''),
             '</tr>',
             '</thead>',
             '<tbody align="right">',

@@ -35,6 +35,11 @@ export default class {
             }
 
             fetch(`/table?path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}&offset=${encodeURIComponent(this._offset)}&header=${encodeURIComponent(this._headerText)}`).then(response => {
+                if (!response.ok) {
+                    variables.divInnerText.assign('failed to get')
+                    variables.tableInnerHTML.assign('')
+                    return
+                }
                 response.text().then(text => {
                     variables.tableInnerHTML.assign(text)
                 })
