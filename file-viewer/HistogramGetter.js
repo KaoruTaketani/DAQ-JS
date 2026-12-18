@@ -34,6 +34,7 @@ export default class {
         })
         this._operation = () => {
             if (!this._keyText) return
+            if (!this._selectedFileNames) return
             if (this._selectedFileNames.length !== 1) return
             if (!this._selectedFileNames[0].endsWith('.h5')) {
                 variables.svgInnerHTML.assign('')
