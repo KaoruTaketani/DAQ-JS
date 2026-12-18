@@ -4,6 +4,7 @@ import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import AttributesRouter from './AttributesRouter.js';
 import FilesRouter from './FilesRouter.js';
+import ForceRouter from './ForceRouter.js';
 import HistogramRouter from './HistogramRouter.js';
 import HtmlRouter from './HtmlRouter.js';
 import ImageRouter from './ImageRouter.js';
@@ -47,6 +48,7 @@ app.use('/', HistogramRouter)
 app.use('/', WaveformRouter)
 app.use('/', XYRouter)
 app.use('/', ImageRouter)
+app.use('/', ForceRouter)
 app.use('/', HtmlRouter)
 app.use('/lib', express.static(resolve(dir, '../lib')))
 app.use(express.static(dir))
