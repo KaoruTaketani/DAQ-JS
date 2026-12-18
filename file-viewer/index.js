@@ -51,7 +51,7 @@ app.use(express.static('./'))
 
 process.env.hdf5BasePath = '../../hdf5'
 process.env.edrBasePath = '../../edr'
-process.env.jsonBasePath = jsonBasePath()
+process.env.jsonBasePath = '../../BL06/json'
 process.env.sigbBasePath = '../../sigb'
 process.env.fcBasePath = '../../fc'
 process.env.xsfBasePath = '../../xsf'

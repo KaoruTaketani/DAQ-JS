@@ -1,5 +1,3 @@
-import { join } from 'path'
-import jsonBasePath from "../file-viewer/jsonBasePath.js"
 import CameraPixelSizeCalculator from "./CameraPixelSizeCalculator.js"
 import EDRReader from "./EDRReader.js"
 import EnergyMaker from "./EnergyMaker.js"
@@ -43,8 +41,8 @@ new TOFDifferenceHistogramMaker(variables)
 new CameraPixelSizeCalculator(variables)
 new JSONFileReader(variables)
 
-variables.jsonPath.assign(join(jsonBasePath(), '@BL06', '20250424'))
-variables.hdf5Path.assign('../../hdf5/20250424')
+variables.jsonPath.assign('../../BL06/json/20250424xyt')
+variables.hdf5Path.assign('../../hdf5/20250424xyt')
 variables.edrPath.assign('../../edr/20250424')
 // variables.jsonFilePaths.assign([
 //     './104.json',
