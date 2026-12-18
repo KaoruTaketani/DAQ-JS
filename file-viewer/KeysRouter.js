@@ -33,7 +33,7 @@ router.get('/keys', (req, res) => {
                     /** @type {import('h5wasm').Dataset|null} */
                     const dataset = /** @type {import('h5wasm').Dataset|null} */(f.get(key))
 
-                    if (dataset && dataset.attrs['_xlabel'] && dataset.attrs['_xlabel']) {
+                    if (dataset && dataset.attrs['_xlabel'] && dataset.attrs['_ylabel']) {
                         keys.add(key)
                     }
                 }
