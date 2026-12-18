@@ -1,6 +1,6 @@
 import express from 'express';
 import { closeSync, openSync, readSync } from 'fs';
-import { resolve, join } from 'path';
+import { resolve, join, sep } from 'path';
 import isbetween from '../lib/isbetween.js';
 
 const router = express.Router();
@@ -21,7 +21,7 @@ router.get('/table', (req, res) => {
     }
 
     const filePath = resolve(join(process.env.edrBasePath, req.query.path, req.query.fileName))
-    if (!filePath.startsWith(resolve(process.env.edrBasePath))) {
+    if (!(filePath + sep).startsWith(resolve(process.env.edrBasePath) + sep)) {
         res.sendStatus(500)
         return
     }

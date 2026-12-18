@@ -1,6 +1,6 @@
 import express from 'express';
 import { statSync } from 'fs';
-import { join,resolve } from 'path';
+import { join,resolve, sep } from 'path';
 
 const router = express.Router();
 
@@ -13,7 +13,7 @@ router.get('/numWaveforms', (req, res) => {
     }
 
     const filePath = resolve(join(process.env.sigbBasePath, req.query.path, req.query.fileName))
-    if (!filePath.startsWith(resolve(process.env.sigbBasePath))) {
+    if (!(filePath + sep).startsWith(resolve(process.env.sigbBasePath) + sep)) {
         res.sendStatus(500)
         return
     }

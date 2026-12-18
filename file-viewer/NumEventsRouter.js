@@ -1,6 +1,6 @@
 import express from 'express';
 import { statSync } from 'fs';
-import { resolve, join } from 'path';
+import { resolve, join, sep } from 'path';
 
 const router = express.Router();
 
@@ -13,7 +13,7 @@ router.get('/numEvents', (req, res) => {
     }
 
     const filePath = resolve(join(process.env.edrBasePath, req.query.path, req.query.fileName))
-    if (!filePath.startsWith(resolve(process.env.edrBasePath))) {
+    if (!(filePath + sep).startsWith(resolve(process.env.edrBasePath) + sep)) {
         res.sendStatus(500)
         return
     }

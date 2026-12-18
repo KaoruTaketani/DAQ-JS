@@ -1,5 +1,5 @@
 import express from 'express';
-import { resolve, join } from 'path';
+import { resolve, join, sep } from 'path';
 import h5wasm from "h5wasm/node";
 await h5wasm.ready;
 
@@ -16,7 +16,7 @@ router.get('/xy', (req, res) => {
     }
 
     const filePath = resolve(join(process.env.hdf5BasePath, req.query.path, req.query.fileName))
-    if (!filePath.startsWith(resolve(process.env.hdf5BasePath))) {
+    if (!(filePath + sep).startsWith(resolve(process.env.hdf5BasePath) + sep)) {
         res.sendStatus(500)
         return
     }

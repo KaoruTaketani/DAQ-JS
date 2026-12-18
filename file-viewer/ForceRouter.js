@@ -2,7 +2,7 @@ import { ok } from 'assert';
 import express from 'express';
 import { createReadStream } from 'fs';
 // import h5wasm from "h5wasm/node";
-import { join, resolve } from 'path';
+import { join, resolve, sep } from 'path';
 import { createInterface } from 'readline';
 import colon from '../../DAQ-JS/lib/colon.js';
 // await h5wasm.ready;
@@ -18,7 +18,7 @@ router.get('/force', (req, res) => {
     }
 
     const filePath = resolve(join(process.env.fcBasePath, req.query.path, req.query.fileName))
-    if (!filePath.startsWith(resolve(process.env.fcBasePath))) {
+    if (!(filePath + sep).startsWith(resolve(process.env.fcBasePath) + sep)) {
         res.sendStatus(500)
         return
     }

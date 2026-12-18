@@ -1,7 +1,7 @@
 import express from 'express';
 import h5wasm from "h5wasm/node";
 import { readdirSync } from 'fs';
-import { resolve, basename, join } from 'path';
+import { resolve, basename, join, sep } from 'path';
 await h5wasm.ready;
 
 const router = express.Router();
@@ -15,7 +15,7 @@ router.get('/keys', (req, res) => {
     }
 
     const basePath = resolve(join(process.env.hdf5BasePath, req.query.path))
-    if (!basePath.startsWith(resolve(process.env.hdf5BasePath))) {
+    if (!(basePath + sep).startsWith(resolve(process.env.hdf5BasePath) + sep)) {
         res.sendStatus(500)
         return
     }

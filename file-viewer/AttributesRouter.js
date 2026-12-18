@@ -1,7 +1,7 @@
 import express from 'express';
 import { close, open, read, readFile, readdirSync } from 'fs';
 import h5wasm from "h5wasm/node";
-import { resolve, basename, join } from 'path';
+import { resolve, basename, join, sep } from 'path';
 
 const router = express.Router();
 
@@ -22,7 +22,7 @@ router.get('/attributes', (req, res) => {
     basePaths.set('sigb', process.env.sigbBasePath)
 
     const folderPath = resolve(join(basePaths.get(req.query.extname), req.query.path))
-    if (!folderPath.startsWith(resolve(basePaths.get(req.query.extname)))) {
+    if (!(folderPath + sep).startsWith(resolve(basePaths.get(req.query.extname)) + sep)) {
         res.sendStatus(500)
         return
     }

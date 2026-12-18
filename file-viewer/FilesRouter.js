@@ -1,6 +1,6 @@
 import express from 'express';
 import { readdirSync } from 'fs';
-import { join, resolve } from 'path';
+import { join, resolve, sep } from 'path';
 
 const router = express.Router();
 const isDigit = (/** @type {string} */c) => c >= '0' && c <= '9'
@@ -32,9 +32,13 @@ router.get('/files', (req, res) => {
     if (req.query.extname === 'sigb') basePath = process.env.sigbBasePath
     if (req.query.extname === 'fc') basePath = process.env.fcBasePath
     if (req.query.extname === 'xsf') basePath = process.env.xsfBasePath
+    if (basePath === '') {
+        res.sendStatus(404)
+        return
+    }
 
     const folderPath = resolve(join(basePath, req.query.path))
-    if (!folderPath.startsWith(resolve(basePath))) {
+    if (!(folderPath + sep).startsWith(resolve(basePath) + sep)) {
         res.sendStatus(500)
         return
     }
