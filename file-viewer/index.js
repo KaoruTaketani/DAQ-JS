@@ -1,5 +1,7 @@
 import express from 'express';
 import { BlockList } from 'net';
+import { dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
 import AttributesRouter from './AttributesRouter.js';
 import FilesRouter from './FilesRouter.js';
 import HistogramRouter from './HistogramRouter.js';
@@ -13,6 +15,7 @@ import TableRouter from './TableRouter.js';
 import WaveformRouter from './WaveformRouter.js';
 import XYRouter from './XYRouter.js';
 
+const dir = dirname(fileURLToPath(import.meta.url))
 const app = express()
 const blockList = new BlockList()
 // blockList.addRange('0.0.0.0', '255.255.255.255')
@@ -45,15 +48,15 @@ app.use('/', WaveformRouter)
 app.use('/', XYRouter)
 app.use('/', ImageRouter)
 app.use('/', HtmlRouter)
-app.use('/lib', express.static('../lib'))
-app.use(express.static('./'))
+app.use('/lib', express.static(resolve(dir, '../lib')))
+app.use(express.static(dir))
 
-process.env.hdf5BasePath = '../../hdf5'
-process.env.edrBasePath = '../../edr'
-process.env.jsonBasePath = '../../BL06/json'
-process.env.sigbBasePath = '../../sigb'
-process.env.fcBasePath = '../../fc'
-process.env.xsfBasePath = '../../xsf'
+process.env.hdf5BasePath = resolve(dir, '../../hdf5')
+process.env.edrBasePath = resolve(dir, '../../edr')
+process.env.jsonBasePath = resolve(dir, '../../BL06/json')
+process.env.sigbBasePath = resolve(dir, '../../sigb')
+process.env.fcBasePath = resolve(dir, '../../fc')
+process.env.xsfBasePath = resolve(dir, '../../xsf')
 
 app.listen(80, () => {
   console.log('Server is running on http://localhost')
