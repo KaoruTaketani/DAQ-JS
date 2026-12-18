@@ -34,20 +34,6 @@ Options (`node bench.js -h`):
 
 Each run writes `reports/<label>.json` (raw data + machine description) and `reports/<label>.md`, then regenerates `reports/SUMMARY.md` with every machine side by side. To compare machines, run `node bench.js` on each one, commit its `reports/<label>.*`, pull, and run `node compare.js` to rebuild the summary. Use the same `--size`/`--io-size`/Node version, or keep it in mind: the summary lists them per machine.
 
-## Origin
-
-These replace the former one-off scratch scripts. `git log -- offline-performance` has them:
-
-| suite | former scripts |
-|---|---|
-| read | read.js, read-2…5.js |
-| write | write.js, write-2…5.js, drain.js |
-| count | count.js, count-watermark.js, count-bit.js, count-parallel.js, count-worker.js |
-| kicker | kicker.js, kicker64.js |
-| mlftime | mlftime.js |
-| event | event.js, event-nofunc.js, event-dataview.js, event64.js; table*.js → `decode-test.js` |
-| hist | hist.js, hist-nofunc.js |
-
 ## Profiling a single variant
 
 https://nodejs.org/en/learn/getting-started/profiling
