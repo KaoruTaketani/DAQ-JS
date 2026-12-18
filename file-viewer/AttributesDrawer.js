@@ -53,26 +53,31 @@ export default class {
 
             variables.tbodyInnerHTML.assign(tmp)
 
-            const csvHeader = ['_name'].concat(this._visibleKeys).join(',')
-            const csvBody = this._selectedFileNames.filter(fileName => fileName.endsWith('.h5'))
+            // quote a CSV field when it contains a comma, a double quote or a line break
+            const csvField = (/** @type {any} */ v) => {
+                const s = v === undefined || v === null ? '' : String(v)
+                return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+            }
+            const csvHeader = ['_name'].concat(this._visibleKeys).map(csvField).join(',')
+            const csvBody = this._selectedFileNames.filter(fileName => fileName.endsWith(`.${this._extname}`))
                 .map(fileName => {
                     const data = this._attributes.get(fileName)
                     return [
-                        `${fileName},`,
+                        `${csvField(fileName)},`,
                         this._visibleKeys.map(key => {
                             // @ts-ignore undefined is acceptable in the following code
                             const value = data[key]
 
                             if (typeof value === 'object' && value !== null) {
-                                return '"' + Object.values(value).map(v => v.toString()).join(' ') + '"'
+                                return '"' + Object.values(value).map(v => v.toString()).join(' ').replace(/"/g, '""') + '"'
                             } else {
-                                return value
+                                return csvField(value)
                             }
                         }).join(',')
                     ].join('')
                 }).join('\n')
 
-            variables.linkHref.assign(`data:text/csv;base64,${btoa([csvHeader, csvBody].join('\n'))}`)
+            variables.linkHref.assign(`data:text/csv;charset=utf-8,${encodeURIComponent([csvHeader, csvBody].join('\n'))}`)
 
         }
     }
