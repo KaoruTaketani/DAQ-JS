@@ -19,7 +19,7 @@ export default class {
                 return
             }
 
-            fetch(`/numEvents?path=${this._path}&fileName=${this._selectedFileNames[0]}`).then(response => {
+            fetch(`/numEvents?path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}`).then(response => {
                 if (!response.ok) {
                     variables.divInnerText.assign('failed numEvents')
                 } else {

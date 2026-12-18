@@ -47,7 +47,7 @@ export default class {
                 return
             }
 
-            fetch(`/xy?xkey=${this._xkeyText}&ykey=${this._ykeyText}&path=${this._path}&fileName=${this._selectedFileNames[0]}`).then(response => {
+            fetch(`/xy?xkey=${encodeURIComponent(this._xkeyText)}&ykey=${encodeURIComponent(this._ykeyText)}&path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}`).then(response => {
                 if (!response.ok) {
                     variables.divInnerText.assign(`${this._xkeyText} or ${this._ykeyText} was not found in ${this._selectedFileNames[0]}`)
                     variables.svgInnerHTML.assign('')

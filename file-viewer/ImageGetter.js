@@ -34,7 +34,7 @@ export default class {
                 return
             }
 
-            fetch(`/image?path=${this._path}&fileName=${this._selectedFileNames[0]}&key=${this._keyText}`).then(response => {
+            fetch(`/image?path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}&key=${encodeURIComponent(this._keyText)}`).then(response => {
                 if (!response.ok) {
                     variables.divInnerText.assign('raw image was not found')
                     variables.svgInnerHTML.assign('')

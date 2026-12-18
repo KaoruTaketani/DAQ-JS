@@ -16,7 +16,7 @@ export default class {
             this._operation()
         })
         this._operation = () => {
-            fetch(`/keys?path=${this._path}&dataType=${this._dataType}`).then(response => {
+            fetch(`/keys?path=${encodeURIComponent(this._path)}&dataType=${encodeURIComponent(this._dataType)}`).then(response => {
                 if (!response.ok) {
                     document.body.innerHTML = response.statusText
                 } else {

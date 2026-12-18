@@ -40,7 +40,7 @@ export default class {
                 return
             }
 
-            fetch(`/waveform?offset=${this._offsetValue}&path=${this._path}&fileName=${this._selectedFileNames[0]}`).then(response => {
+            fetch(`/waveform?offset=${encodeURIComponent(this._offsetValue)}&path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}`).then(response => {
                 if (!response.ok) {
                     variables.divInnerText.assign(`${this._offsetValue} was not found in ${this._selectedFileNames[0]}`)
                     variables.svgInnerHTML.assign('')

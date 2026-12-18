@@ -16,7 +16,7 @@ export default class {
             this._operation()
         })
         this._operation = () => {
-            fetch(`/attributes?path=${this._path}&extname=${this._extname}`).then(response => {
+            fetch(`/attributes?path=${encodeURIComponent(this._path)}&extname=${encodeURIComponent(this._extname)}`).then(response => {
                 response.json().then(data => {
                     const attributes = new Map(Object.entries(data))
                     variables.attributes.assign(attributes)

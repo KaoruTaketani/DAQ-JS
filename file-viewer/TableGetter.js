@@ -34,7 +34,7 @@ export default class {
                 return
             }
 
-            fetch(`/table?path=${this._path}&fileName=${this._selectedFileNames[0]}&offset=${this._offset}&header=${this._headerText}`).then(response => {
+            fetch(`/table?path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}&offset=${encodeURIComponent(this._offset)}&header=${encodeURIComponent(this._headerText)}`).then(response => {
                 response.text().then(text => {
                     variables.tableInnerHTML.assign(text)
                 })

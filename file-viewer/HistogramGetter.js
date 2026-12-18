@@ -40,7 +40,7 @@ export default class {
                 return
             }
 
-            fetch(`/histogram?key=${this._keyText}&path=${this._path}&fileName=${this._selectedFileNames[0]}`).then(response => {
+            fetch(`/histogram?key=${encodeURIComponent(this._keyText)}&path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}`).then(response => {
                 if (!response.ok) {
                     variables.divInnerText.assign(`${this._keyText} was not found in ${this._selectedFileNames[0]}`)
                     variables.svgInnerHTML.assign('')

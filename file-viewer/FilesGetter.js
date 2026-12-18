@@ -13,7 +13,7 @@ export default class {
             this._operation()
         })
         this._operation = () => {
-            fetch(`/files?extname=${this._extname}&path=${this._path}`).then(response => {
+            fetch(`/files?extname=${encodeURIComponent(this._extname)}&path=${encodeURIComponent(this._path)}`).then(response => {
                 if (!response.ok) {
                     document.body.innerHTML = response.statusText
                 } else {

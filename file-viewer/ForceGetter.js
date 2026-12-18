@@ -26,7 +26,7 @@ export default class {
                 return
             }
 
-            fetch(`/force?path=${this._path}&fileName=${this._selectedFileNames[0]}`).then(response => {
+            fetch(`/force?path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}`).then(response => {
                 if (!response.ok) {
                     variables.divInnerText.assign('raw image was not found')
                     variables.svgInnerHTML.assign('')
