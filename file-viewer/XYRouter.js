@@ -23,26 +23,29 @@ router.get('/xy', (req, res) => {
 
     // use mode "r" for reading.  All modes can be found in h5wasm.ACCESS_MODES
     let f = new h5wasm.File(filePath, "r")
-    // not all datasets for the given keys exist
-    // because all keys from all files are stored
-    const datasetY =/** @type {import('h5wasm').Dataset} */ (f.get(req.query.ykey))
-    if (!datasetY) {
-        res.sendStatus(404)
-        return
-    }
-    const datasetX =/** @type {import('h5wasm').Dataset} */ (f.get(req.query.xkey))
-    if (!datasetY) {
-        res.sendStatus(404)
-        return
-    }
-    const y = Array.from(/** @type {Float64Array} */(datasetY.value))
-    const x = Array.from(/** @type {Float64Array} */(datasetX.value))
+    try {
+        // not all datasets for the given keys exist
+        // because all keys from all files are stored
+        const datasetY =/** @type {import('h5wasm').Dataset} */ (f.get(req.query.ykey))
+        if (!datasetY) {
+            res.sendStatus(404)
+            return
+        }
+        const datasetX =/** @type {import('h5wasm').Dataset} */ (f.get(req.query.xkey))
+        if (!datasetX) {
+            res.sendStatus(404)
+            return
+        }
+        const y = Array.from(/** @type {Float64Array} */(datasetY.value))
+        const x = Array.from(/** @type {Float64Array} */(datasetX.value))
 
-    res.json({
-        x: x,
-        y: y
-    })
-    f.close()
+        res.json({
+            x: x,
+            y: y
+        })
+    } finally {
+        f.close()
+    }
 })
 
 export default router;

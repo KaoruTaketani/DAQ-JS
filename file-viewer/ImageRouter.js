@@ -21,28 +21,31 @@ router.get('/image', (req, res) => {
     }
 
     let f = new h5wasm.File(filePath, "r");
-    /** @type {import('h5wasm').Dataset|null} */
-    const dataset = /** @type {import('h5wasm').Dataset|null} */(f.get(req.query.key))
-    if (!dataset) {
-        res.sendStatus(404)
-        return
+    try {
+        /** @type {import('h5wasm').Dataset|null} */
+        const dataset = /** @type {import('h5wasm').Dataset|null} */(f.get(req.query.key))
+        if (!dataset) {
+            res.sendStatus(404)
+            return
+        }
+
+        const xlabel = /** @type {string[]} */(dataset.attrs['_xlabel'].to_array())
+        const ylabel = /** @type {string[]} */(dataset.attrs['_ylabel'].to_array())
+        const xlim = /** @type {number[]} */(dataset.attrs['_xlim'].to_array())
+        const ylim = /** @type {number[]} */(dataset.attrs['_ylim'].to_array())
+        const data = Array.from(/** @type {Uint32Array} */(dataset.value))
+
+        res.json({
+            xlim: xlim,
+            ylim: ylim,
+            xlabel: xlabel,
+            ylabel: ylabel,
+            shape: /** @type {number[]} */(dataset.shape),
+            data: data
+        })
+    } finally {
+        f.close()
     }
-
-    const xlabel = /** @type {string[]} */(dataset.attrs['_xlabel'].to_array())
-    const ylabel = /** @type {string[]} */(dataset.attrs['_ylabel'].to_array())
-    const xlim = /** @type {number[]} */(dataset.attrs['_xlim'].to_array())
-    const ylim = /** @type {number[]} */(dataset.attrs['_ylim'].to_array())
-    const data = Array.from(/** @type {Uint32Array} */(dataset.value))
-
-    res.json({
-        xlim: xlim,
-        ylim: ylim,
-        xlabel: xlabel,
-        ylabel: ylabel,
-        shape: /** @type {number[]} */(dataset.shape),
-        data: data
-    })
-    f.close()
 })
 
 export default router;

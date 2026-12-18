@@ -23,26 +23,27 @@ router.get('/histogram', (req, res) => {
 
     // use mode "r" for reading.  All modes can be found in h5wasm.ACCESS_MODES
     let f = new h5wasm.File(filePath, "r")
+    try {
+        /** @type {import('h5wasm').Dataset|null} */
+        const dataset =/** @type {import('h5wasm').Dataset|null} */ (f.get(req.query.key))
+        if (!dataset) {
+            res.sendStatus(404)
+            return
+        }
 
-    /** @type {import('h5wasm').Dataset|null} */
-    const dataset =/** @type {import('h5wasm').Dataset|null} */ (f.get(req.query.key))
-    if (!dataset) {
-        res.sendStatus(404)
+        const y = Array.from(/** @type {Float64Array} */(dataset.value))
+        const xlabel = /** @type {string[]} */(dataset.attrs['_xlabel'].to_array())
+        const lims = /** @type {number[]} */(dataset.attrs['_xlim'].to_array())
+        const x = linspace(lims[0], lims[1], y.length + 1)
+
+        res.json({
+            x: x,
+            y: y,
+            xlabel: xlabel
+        })
+    } finally {
         f.close()
-        return
     }
-
-    const y = Array.from(/** @type {Float64Array} */(dataset.value))
-    const xlabel = /** @type {string[]} */(dataset.attrs['_xlabel'].to_array())
-    const lims = /** @type {number[]} */(dataset.attrs['_xlim'].to_array())
-    const x = linspace(lims[0], lims[1], y.length + 1)
-
-    res.json({
-        x: x,
-        y: y,
-        xlabel: xlabel
-    })
-    f.close()
 })
 
 export default router;

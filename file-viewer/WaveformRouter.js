@@ -39,12 +39,12 @@ router.get('/waveform', (req, res) => {
         }
 
         read(fd, buffer, { position: poistionBytes }, (err, _bytesRead, buffer) => {
+            close(fd, () => { })
             if (err) {
                 res.sendStatus(500)
                 return
             }
 
-            close(fd)
             // const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength)
             const view = new DataView(buffer.buffer)
             const y = new Array(numSamples)
