@@ -36,17 +36,20 @@ router.get('/attributes', (req, res) => {
         h5wasm.ready.then(() => {
             const startTime = Date.now()
             files.forEach(file => {
-                let f = new h5wasm.File(join(folderPath, file.name), "r")
-                const tmp = new Map()
-                Object.keys(f.attrs).forEach(key => {
-                    tmp.set(key, f.attrs[key]?.value)
-                })
-                attributes.set(file.name, Object.fromEntries(tmp))
-                f.close()
+                const f = new h5wasm.File(join(folderPath, file.name), "r")
+                try {
+                    const tmp = new Map()
+                    Object.keys(f.attrs).forEach(key => {
+                        tmp.set(key, f.attrs[key]?.value)
+                    })
+                    attributes.set(file.name, Object.fromEntries(tmp))
+                } finally {
+                    f.close()
+                }
             })
             res.json(Object.fromEntries(attributes))
             console.log(`${basename(import.meta.url)} extname:${req.query.extname}, elapsedTime: ${Date.now() - startTime}ms`)
-        })
+        }).catch(() => { res.sendStatus(500) })
     } else if (req.query.extname === 'json') {
         const startTime = Date.now()
 
@@ -56,16 +59,16 @@ router.get('/attributes', (req, res) => {
             } else {
                 readFile(join(folderPath, file.name), 'utf8', (err, data) => {
                     if (err) {
-                        res.sendStatus(500)
+                        reject(err)
                         return
                     }
 
                     let tmp
                     try {
                         tmp = JSON.parse(data)
-                    } catch {
-                        res.sendStatus(500)
-                        reject()
+                    } catch (e) {
+                        reject(e)
+                        return
                     }
                     attributes.set(file.name, tmp)
                     resolve(tmp)
@@ -75,11 +78,11 @@ router.get('/attributes', (req, res) => {
             files.forEach((file, i) => { attributes.set(file.name, objects[i]) })
             res.json(Object.fromEntries(attributes))
             console.log(`${basename(import.meta.url)} extname:${req.query.extname}, elapsedTime: ${Date.now() - startTime}ms`)
-        })
+        }).catch(() => { res.sendStatus(500) })
     } else if (req.query.extname === 'sigb') {
         const startTime = Date.now()
 
-        Promise.all(files.map(file => new Promise(resolve => {
+        Promise.all(files.map(file => new Promise((resolve, reject) => {
             if (typeof file.name !== 'string') {
                 resolve({})
             } else {
@@ -87,17 +90,17 @@ router.get('/attributes', (req, res) => {
                 const buffer = Buffer.alloc(1024)
                 open(filePath, 'r', (err, fd) => {
                     if (err) {
-                        res.sendStatus(500)
+                        reject(err)
                         return
                     }
 
                     read(fd, buffer, (err, _bytesRead, buffer) => {
+                        close(fd, () => { })
                         if (err) {
-                            res.sendStatus(500)
+                            reject(err)
                             return
                         }
 
-                        close(fd)
                         const matrix = buffer.toString().trim().split('\n').map(line => line.split('='))
 
                         resolve(Object.fromEntries(matrix))
@@ -108,7 +111,7 @@ router.get('/attributes', (req, res) => {
             files.forEach((file, i) => { attributes.set(file.name, objects[i]) })
             res.json(Object.fromEntries(attributes))
             console.log(`${basename(import.meta.url)} extname:${req.query.extname}, elapsedTime: ${Date.now() - startTime}ms`)
-        })
+        }).catch(() => { res.sendStatus(500) })
     }
 })
 
