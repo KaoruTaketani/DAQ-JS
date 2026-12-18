@@ -24,7 +24,11 @@ export default class {
             this._selectedFileNames = arg
             this._operation()
         })
+        /** @type {number} id of the latest request, older responses are dropped */
+        this._requestId = 0
         this._operation = () => {
+            // any newer run, including one that returns early, invalidates older requests
+            const requestId = ++this._requestId
             if (!this._headerText) return
             if (!this._selectedFileNames) return
             if (this._selectedFileNames.length !== 1) return
@@ -35,15 +39,18 @@ export default class {
             }
 
             fetch(`/table?path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}&offset=${encodeURIComponent(this._offset)}&header=${encodeURIComponent(this._headerText)}`).then(response => {
+                if (requestId !== this._requestId) return
                 if (!response.ok) {
                     variables.divInnerText.assign('failed to get')
                     variables.tableInnerHTML.assign('')
                     return
                 }
                 response.text().then(text => {
+                    if (requestId !== this._requestId) return
                     variables.tableInnerHTML.assign(text)
                 })
             }).catch(() => {
+                if (requestId !== this._requestId) return
                 variables.divInnerText.assign('failed to get')
                 variables.tableInnerHTML.assign('')
             })

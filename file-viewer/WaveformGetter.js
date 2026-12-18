@@ -32,7 +32,11 @@ export default class {
             this._selectedFileNames = arg
             this._operation()
         })
+        /** @type {number} id of the latest request, older responses are dropped */
+        this._requestId = 0
         this._operation = () => {
+            // any newer run, including one that returns early, invalidates older requests
+            const requestId = ++this._requestId
             if (!this._offsetValue) return
             if (this._selectedFileNames.length !== 1) return
             if (!this._selectedFileNames[0].endsWith('.sigb')) {
@@ -41,11 +45,13 @@ export default class {
             }
 
             fetch(`/waveform?offset=${encodeURIComponent(this._offsetValue)}&path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}`).then(response => {
+                if (requestId !== this._requestId) return
                 if (!response.ok) {
                     variables.divInnerText.assign(`${this._offsetValue} was not found in ${this._selectedFileNames[0]}`)
                     variables.svgInnerHTML.assign('')
                 } else {
                     response.json().then(data => {
+                        if (requestId !== this._requestId) return
                         variables.divInnerText.assign('')
                         variables.xlabel.assign(data.xlabel)
                         variables.xDataset.assign(data.x)
@@ -59,6 +65,7 @@ export default class {
                     })
                 }
             }).catch(() => {
+                if (requestId !== this._requestId) return
                 variables.divInnerText.assign('failed to get')
                 variables.svgInnerHTML.assign('')
             })

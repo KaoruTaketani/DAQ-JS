@@ -23,7 +23,11 @@ export default class {
             this._selectedFileNames = arg
             this._operation()
         })
+        /** @type {number} id of the latest request, older responses are dropped */
+        this._requestId = 0
         this._operation = () => {
+            // any newer run, including one that returns early, invalidates older requests
+            const requestId = ++this._requestId
             if (!this._keyText) return
             if (!this._selectedFileNames) return
             if (this._selectedFileNames.length !== 1) return
@@ -36,11 +40,13 @@ export default class {
             }
 
             fetch(`/image?path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}&key=${encodeURIComponent(this._keyText)}`).then(response => {
+                if (requestId !== this._requestId) return
                 if (!response.ok) {
                     variables.divInnerText.assign('raw image was not found')
                     variables.svgInnerHTML.assign('')
                 } else {
                     response.json().then(data => {
+                        if (requestId !== this._requestId) return
                         variables.divInnerText.assign('')
                         variables.xlabel.assign(data.xlabel)
                         variables.ylabel.assign(data.ylabel)
@@ -64,6 +70,7 @@ export default class {
                     })
                 }
             }).catch(() => {
+                if (requestId !== this._requestId) return
                 variables.divInnerText.assign('failed to get')
                 variables.svgInnerHTML.assign('')
             })
