@@ -41,9 +41,9 @@ new TOFDifferenceHistogramMaker(variables)
 new CameraPixelSizeCalculator(variables)
 new JSONFileReader(variables)
 
-variables.jsonPath.assign('../../BL06/json/20250424xyt')
-variables.hdf5Path.assign('../../hdf5/20250424xyt')
-variables.edrPath.assign('../../edr/20250424')
+variables.jsonPath.assign('../../json/latest')
+variables.hdf5Path.assign('../../hdf5/latest')
+variables.edrPath.assign('../../edr/latest')
 // variables.jsonFilePaths.assign([
 //     './104.json',
 //     './104_16.json',

@@ -5,7 +5,6 @@ import FilesRouter from './FilesRouter.js';
 import HistogramRouter from './HistogramRouter.js';
 import HtmlRouter from './HtmlRouter.js';
 import ImageRouter from './ImageRouter.js';
-import jsonBasePath from './jsonBasePath.js';
 import KeysRouter from './KeysRouter.js';
 import NumEventsRouter from './NumEventsRouter.js';
 import NumWaveformsRouter from './NumWaveformsRouter.js';
