@@ -26,7 +26,7 @@ export default class {
                             if (this._filterValues.includes('"' + Object.values(value).map(v => v.toString()).join(' ') + '"'))
                                 files.push(file)
                         } else {
-                            if (this._filterValues.includes(value))
+                            if (this._filterValues.includes(String(value)))
                                 files.push(file)
                         }
                     }
