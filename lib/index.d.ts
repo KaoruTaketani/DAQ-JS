@@ -26,6 +26,26 @@ export interface LineOptions {
     lineStyle?: string
 }
 
+// one row of legend(), described like the plotted object it stands for
+export interface LegendEntry {
+    label: string
+    // 'o' as scatter.js, or 'none' (default)
+    marker?: string
+    // '-' (default), '--', ':', '-.' or 'none' as LineOptions.lineStyle
+    lineStyle?: string
+    // default 'black'
+    color?: string
+}
+
+export interface LegendOptions {
+    // 'northeast' (default), 'northwest', 'southeast' or 'southwest' as MATLAB legend Location
+    location?: string
+    // 'on' (default) draws a white box with a black edge, 'off' draws none
+    box?: string
+    // in viewBox units, default 14
+    fontSize?: number
+}
+
 export interface Image {
     data: Uint8Array
     width: number

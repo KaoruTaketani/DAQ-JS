@@ -1,6 +1,7 @@
 import axes from '../lib/axes.js'
 import scatter from '../lib/scatter.js'
 import line from '../lib/line.js'
+import legend from '../lib/legend.js'
 
 export default class {
     /**
@@ -95,22 +96,20 @@ export default class {
                 return
             }
 
-            // data as circles only, the fit as a red line, and a legend at the top right of the axes
-            // (viewBox 560 x 420, axes position [0.13, 0.11, 0.775, 0.815] as the defaults of axes.js)
-            const legendX = 560 * (0.13 + 0.775) - 8
-            const legendY = 420 * (1 - 0.11 - 0.815) + 20
+            // data as circles only, the fit as a red line
             variables.svgInnerHTML.assign([
                 axes(ax),
                 scatter(ax, this._xDataset, this._yDataset),
                 this._yFitDataset
                     ? line(ax, this._xDataset, this._yFitDataset, { color: 'red' })
                     : '',
-                `<circle cx="${legendX - 4}" cy="${legendY - 5}" r="3.4" stroke="black" fill="none" />`,
-                `<text x="${legendX - 14}" y="${legendY}" text-anchor="end" font-size="14">${this._ykeyText}</text>`,
-                this._yFitDataset
-                    ? `<line x1="${legendX - 10}" y1="${legendY + 13}" x2="${legendX}" y2="${legendY + 13}" stroke="red" />`
-                    + `<text x="${legendX - 14}" y="${legendY + 18}" text-anchor="end" font-size="14">${this._ykeyText}Fit</text>`
-                    : `<text x="${legendX - 14}" y="${legendY + 18}" text-anchor="end" font-size="14" fill="red">no ${this._ykeyText}Fit</text>`
+                legend(ax, [
+                    { label: this._ykeyText, marker: 'o', lineStyle: 'none' },
+                    this._yFitDataset
+                        ? { label: `${this._ykeyText}Fit`, color: 'red' }
+                        // text only, to tell that the file has no fit
+                        : { label: `no ${this._ykeyText}Fit`, lineStyle: 'none' }
+                ])
             ].join(''))
         }
     }
