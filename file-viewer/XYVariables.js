@@ -1,5 +1,7 @@
 import SVGVariables from './SVGVariables.js'
 import ListenableString from '../lib/ListenableString.js'
+import ListenableBoolean from '../lib/ListenableBoolean.js'
+import ListenableObject from '../lib/ListenableObject.js'
 
 export default class extends SVGVariables {
     constructor() {
@@ -7,6 +9,11 @@ export default class extends SVGVariables {
 
         this.xkeyText = new ListenableString()
         this.ykeyText = new ListenableString()
+        // overlay `${ykeyText}Fit` as a line when true
+        this.fitChecked = new ListenableBoolean()
+        // `${ykeyText}Fit` of the selected file, undefined if the file has none
+        /** @type {import('../lib/ListenableObject.js').default<number[]|undefined>} */
+        this.yFitDataset = new ListenableObject()
     }
 }
 

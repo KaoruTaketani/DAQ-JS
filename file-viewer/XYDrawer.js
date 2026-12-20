@@ -12,7 +12,7 @@ export default class {
         variables.xlabel.prependListener(arg => { this._xlabel = arg })
         /** @type {string} */
         this._ylabel
-        variables.ylabel.prependListener(arg => { this._xlabel = arg })
+        variables.ylabel.prependListener(arg => { this._ylabel = arg })
         /** @type {string} */
         this._xkeyText
         variables.xkeyText.prependListener(arg => { this._xkeyText = arg })
@@ -25,6 +25,15 @@ export default class {
         /** @type {number[]} */
         this._yDataset
         variables.yDataset.prependListener(arg => { this._yDataset = arg })
+        /** @type {number[]|undefined} */
+        this._yFitDataset
+        variables.yFitDataset.prependListener(arg => { this._yFitDataset = arg })
+        /** @type {boolean} */
+        this._fitChecked
+        variables.fitChecked.addListener(arg => {
+            this._fitChecked = arg
+            this._operation()
+        })
         /** @type {string} */
         this._xScale
         variables.xScale.addListener(arg => {
@@ -77,10 +86,31 @@ export default class {
                 xScale: this._xScale,
                 yScale: this._yScale
             }
+            if (!this._fitChecked) {
+                variables.svgInnerHTML.assign([
+                    axes(ax),
+                    scatter(ax, this._xDataset, this._yDataset),
+                    line(ax, this._xDataset, this._yDataset)
+                ].join(''))
+                return
+            }
+
+            // data as circles only, the fit as a red line, and a legend at the top right of the axes
+            // (viewBox 560 x 420, axes position [0.13, 0.11, 0.775, 0.815] as the defaults of axes.js)
+            const legendX = 560 * (0.13 + 0.775) - 8
+            const legendY = 420 * (1 - 0.11 - 0.815) + 20
             variables.svgInnerHTML.assign([
                 axes(ax),
                 scatter(ax, this._xDataset, this._yDataset),
-                line(ax, this._xDataset, this._yDataset)
+                this._yFitDataset
+                    ? line(ax, this._xDataset, this._yFitDataset, { color: 'red' })
+                    : '',
+                `<circle cx="${legendX - 4}" cy="${legendY - 5}" r="3.4" stroke="black" fill="none" />`,
+                `<text x="${legendX - 14}" y="${legendY}" text-anchor="end" font-size="14">${this._ykeyText}</text>`,
+                this._yFitDataset
+                    ? `<line x1="${legendX - 10}" y1="${legendY + 13}" x2="${legendX}" y2="${legendY + 13}" stroke="red" />`
+                    + `<text x="${legendX - 14}" y="${legendY + 18}" text-anchor="end" font-size="14">${this._ykeyText}Fit</text>`
+                    : `<text x="${legendX - 14}" y="${legendY + 18}" text-anchor="end" font-size="14" fill="red">no ${this._ykeyText}Fit</text>`
             ].join(''))
         }
     }

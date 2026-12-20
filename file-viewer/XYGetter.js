@@ -52,25 +52,38 @@ export default class {
                 return
             }
 
-            fetch(`/xy?xkey=${encodeURIComponent(this._xkeyText)}&ykey=${encodeURIComponent(this._ykeyText)}&path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}`).then(response => {
+            /** @param {string} ykey */
+            const url = ykey => `/xy?xkey=${encodeURIComponent(this._xkeyText)}&ykey=${encodeURIComponent(ykey)}&path=${encodeURIComponent(this._path)}&fileName=${encodeURIComponent(this._selectedFileNames[0])}`
+            const fileName = this._selectedFileNames[0]
+            const xkeyText = this._xkeyText
+            const ykeyText = this._ykeyText
+
+            fetch(url(ykeyText)).then(async response => {
                 if (requestId !== this._requestId) return
                 if (!response.ok) {
-                    variables.divInnerText.assign(`${this._xkeyText} or ${this._ykeyText} was not found in ${this._selectedFileNames[0]}`)
+                    variables.divInnerText.assign(`${xkeyText} or ${ykeyText} was not found in ${fileName}`)
                     variables.svgInnerHTML.assign('')
-                } else {
-                    response.json().then(data => {
-                        if (requestId !== this._requestId) return
-                        variables.divInnerText.assign('')
-                        variables.xDataset.assign(data.x)
-                        variables.yDataset.assign(data.y)
-                        const xlim = bounds(data.x)
-                        variables.xminValue.assign(xlim[0].toString())
-                        variables.xmaxValue.assign(xlim[1].toString())
-                        const ylim = bounds(data.y)
-                        variables.yminValue.assign(ylim[0].toString())
-                        variables.ymaxValue.assign(ylim[1].toString())
-                    })
+                    return
                 }
+                const data = await response.json()
+                // the fit is fetched always, so that toggling the checkbox only redraws.
+                // a missing fit (404) is not an error: the data are drawn alone
+                const fitResponse = await fetch(url(`${ykeyText}Fit`))
+                /** @type {number[]|undefined} */
+                const yFit = fitResponse.ok ? (await fitResponse.json()).y : undefined
+                if (requestId !== this._requestId) return
+
+                variables.divInnerText.assign('')
+                variables.xDataset.assign(data.x)
+                variables.yDataset.assign(data.y)
+                variables.yFitDataset.assign(yFit)
+                // limits from the data only: the fit can run far off outside the fitted range
+                const xlim = bounds(data.x)
+                variables.xminValue.assign(xlim[0].toString())
+                variables.xmaxValue.assign(xlim[1].toString())
+                const ylim = bounds(data.y)
+                variables.yminValue.assign(ylim[0].toString())
+                variables.ymaxValue.assign(ylim[1].toString())
             }).catch(() => {
                 if (requestId !== this._requestId) return
                 variables.divInnerText.assign('failed to get')

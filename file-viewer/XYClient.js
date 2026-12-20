@@ -41,7 +41,7 @@ new XYGetter(variables)
         linkElement.setAttribute('href', 'data:image/svg+xml;base64,' + window.btoa(
             `<svg xmlns="http://www.w3.org/2000/svg" >${arg}</svg>`
         ))
-        linkElement.setAttribute('download', `waveform.svg`)
+        linkElement.setAttribute('download', `xy.svg`)
     })
     element.style.marginLeft = '208px'
     element.type = 'button'
@@ -181,6 +181,18 @@ new XYGetter(variables)
 })(document.body.appendChild(document.createElement('label')));
 
 (element => {
+    (element => {
+        element.type = 'checkbox'
+        element.addEventListener('change', () => {
+            variables.fitChecked.assign(element.checked)
+        })
+        variables.fitChecked.addListener(arg => { element.checked = arg })
+    })(element.appendChild(document.createElement('input')))
+    // overlays `${y key}Fit` (e.g. reflectivityFit on reflectivity) as a red line
+    element.appendChild(document.createTextNode('fit'));
+})(document.body.appendChild(document.createElement('label')));
+
+(element => {
     element.style.marginLeft = '208px'
     element.setAttribute('width', '400')
     element.setAttribute('height', '300')
@@ -206,3 +218,4 @@ new XYGetter(variables)
 variables.extname.assign('h5')
 variables.dataType.assign('xy')
 variables.path.assign('/')
+variables.fitChecked.assign(true)
