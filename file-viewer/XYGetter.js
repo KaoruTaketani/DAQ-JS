@@ -77,6 +77,8 @@ export default class {
                 variables.xDataset.assign(data.x)
                 variables.yDataset.assign(data.y)
                 variables.yFitDataset.assign(yFit)
+                variables.xlabel.assign(xkeyText)
+                variables.ylabel.assign(ykeyText)
                 // limits from the data only: the fit can run far off outside the fitted range
                 const xlim = bounds(data.x)
                 variables.xminValue.assign(xlim[0].toString())
