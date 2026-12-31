@@ -4,6 +4,8 @@ import line from '../lib/line.js'
 import legend from '../lib/legend.js'
 import xlabel from '../lib/xlabel.js'
 import ylabel from '../lib/ylabel.js'
+import ticks from './ticks.js'
+import tickLabel from './tickLabel.js'
 
 export default class {
     /**
@@ -79,13 +81,18 @@ export default class {
             if (!this._yminValue) return
             if (!this._ymaxValue) return
 
+            const xLim = [parseFloat(this._xminValue), parseFloat(this._xmaxValue)]
+            const yLim = [parseFloat(this._yminValue), parseFloat(this._ymaxValue)]
+            const xTick = ticks(xLim, this._xScale)
+            const yTick = ticks(yLim, this._yScale)
             const ax = {
-                xLim: [parseFloat(this._xminValue), parseFloat(this._xmaxValue)],
-                yLim: [parseFloat(this._yminValue), parseFloat(this._ymaxValue)],
-                xTick: [parseFloat(this._xminValue), parseFloat(this._xmaxValue)],
-                yTick: [parseFloat(this._yminValue), parseFloat(this._ymaxValue)],
-                xTickLabel: [this._xminValue, this._xmaxValue],
-                yTickLabel: [this._yminValue, this._ymaxValue],
+                xLim,
+                yLim,
+                xTick,
+                yTick,
+                xTickLabel: xTick.map(tickLabel),
+                yTickLabel: yTick.map(tickLabel),
+                tickLength: 6,
                 xScale: this._xScale,
                 yScale: this._yScale
             }

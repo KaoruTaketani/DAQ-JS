@@ -86,6 +86,7 @@ export interface Axes {
     yTick: number[]
     xTickLabel: string[]
     yTickLabel: string[]
+    tickLength?: number
     viewBox?: number[]
     position?: number[]
     xTickLabelGapOffset?: number
