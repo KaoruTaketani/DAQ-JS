@@ -91,16 +91,16 @@ export default class {
                 ccx = l2 * cost, // camera coordinate x
                 ccz = l2 * sint, //camera coordinate z
                 phiRad = cwm / 2 / l2, // acceptable angle
-                ws = 0.0762 // substrate width in meters
+                swm = 0.0762 // substrate width in meters
 
-            variables.sampleWidthInMillimeters.assign((ws * 1_000).toFixed())
+            variables.sampleWidthInMillimeters.assign((swm * 1_000).toFixed())
             variables.setupSVGInnerHTML.assign([
                 axes(ax),
                 xlabel(ax, 'x (m)'),
                 ylabel(ax, 'z (m)'),
                 line(ax, [ccx + cwm / 2 * sint, ccx - cwm / 2 * sint], [ccz - cwm / 2 * cost, ccz + cwm / 2 * cost]),//camera
                 line(ax, [-1, 0, ccx], [Math.tan(thetaRad), 0, ccz]),
-                line(ax, [-ws / 2, ws / 2], [0, 0])//sample
+                line(ax, [-swm / 2, swm / 2], [0, 0])//sample
             ].join(''))
 
             // see @NeutronWavelengthByTimeOfFlight
