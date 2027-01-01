@@ -1,11 +1,11 @@
-import axes from '../../DAQ-JS/lib/axes.js'
-import bounds from '../../DAQ-JS/lib/bounds.js'
-import colon from '../../DAQ-JS/lib/colon.js'
-import line from '../../DAQ-JS/lib/line.js'
-import xlabel from '../../DAQ-JS/lib/xlabel.js'
-import ylabel from '../../DAQ-JS/lib/ylabel.js'
-import deg2rad from '../../DAQ-JS/lib/deg2rad.js'
-import linspace from '../../DAQ-JS/lib/linspace.js'
+import axes from '../lib/axes.js'
+import bounds from '../lib/bounds.js'
+import colon from '../lib/colon.js'
+import line from '../lib/line.js'
+import xlabel from '../lib/xlabel.js'
+import ylabel from '../lib/ylabel.js'
+import deg2rad from '../lib/deg2rad.js'
+import linspace from '../lib/linspace.js'
 
 export default class {
     /**

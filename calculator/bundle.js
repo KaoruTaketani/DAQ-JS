@@ -5,7 +5,7 @@
 //   node file-viewer/bundle.mjs file-viewer/SlitClient.js file-viewer/Slit-standalone.html
 //
 // Supports only `import Name from '...'` and `export default`, the forms used in
-// file-viewer clients and ../DAQ-JS/lib. Anything else throws.
+// file-viewer clients and lib. Anything else throws.
 import { readFileSync, writeFileSync } from 'fs'
 import { resolve, dirname, relative, basename } from 'path'
 

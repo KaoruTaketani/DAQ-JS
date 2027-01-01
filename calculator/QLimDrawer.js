@@ -111,7 +111,7 @@ export default class {
             const k2 = this.wavenumber((l1 + l2) / t2)
             const q1 = 2 * k1 * Math.sin(deg2rad(thetaDeg))
             const q2 = 2 * k2 * Math.sin(deg2rad(thetaDeg))
-            /** @type { import('../../DAQ-JS/lib/index.js').Axes } */
+            /** @type { import('../lib/index.js').Axes } */
             const ax1 = {
                 xLim: [qmin, qmax],
                 yLim: [1e-5, 1.1],
@@ -134,7 +134,7 @@ export default class {
             const v1 = this.potential(beta1)
             const v2 = this.potential(beta2)
 
-            /** @type { import('../../DAQ-JS/lib/index.js').Axes } */
+            /** @type { import('../lib/index.js').Axes } */
             const ax2 = {
                 xLim: [-100, 1000],
                 yLim: [0, 300],

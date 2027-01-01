@@ -1,4 +1,4 @@
-import ListenableString from '../../DAQ-JS/lib/ListenableString.js'
+import ListenableString from '../lib/ListenableString.js'
 
 export default class  {
     constructor() {

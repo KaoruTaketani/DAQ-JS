@@ -1,6 +1,6 @@
 import express from 'express';
 import { createReadStream } from 'fs';
-import prod from '../../DAQ-JS/lib/prod.js';
+import prod from '../lib/prod.js';
 // import h5wasm from "h5wasm/node";
 import { join, resolve } from 'path';
 import { createInterface } from 'readline';

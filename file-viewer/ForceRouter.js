@@ -4,7 +4,7 @@ import { createReadStream } from 'fs';
 // import h5wasm from "h5wasm/node";
 import { join, resolve, sep } from 'path';
 import { createInterface } from 'readline';
-import colon from '../../DAQ-JS/lib/colon.js';
+import colon from '../lib/colon.js';
 // await h5wasm.ready;
 
 const router = express.Router();
