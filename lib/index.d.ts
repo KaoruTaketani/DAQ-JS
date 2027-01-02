@@ -46,6 +46,19 @@ export interface LegendOptions {
     fontSize?: number
 }
 
+export interface TextOptions {
+    // default 'black'
+    color?: string
+    // in viewBox units, default 14
+    fontSize?: number
+    // 'left' (default) puts the left edge of the text on x
+    horizontalAlignment?: 'left' | 'center' | 'right'
+    // 'middle' (default), 'top' puts the top edge of the text on y
+    verticalAlignment?: 'top' | 'middle' | 'bottom'
+    // 'data' (default), or 'normalized' from (0, 0) lower left to (1, 1) upper right of the axes
+    units?: 'data' | 'normalized'
+}
+
 export interface Image {
     data: Uint8Array
     width: number

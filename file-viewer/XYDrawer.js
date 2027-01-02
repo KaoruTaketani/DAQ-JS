@@ -4,6 +4,7 @@ import line from '../lib/line.js'
 import legend from '../lib/legend.js'
 import xlabel from '../lib/xlabel.js'
 import ylabel from '../lib/ylabel.js'
+import text from '../lib/text.js'
 import ticks from './ticks.js'
 import tickLabel from './tickLabel.js'
 
@@ -96,6 +97,21 @@ export default class {
                 xScale: this._xScale,
                 yScale: this._yScale
             }
+            if (this._xDataset.length !== this._yDataset.length) {
+                // the axes are kept because the cursor readout in XYClient.js needs them
+                variables.svgInnerHTML.assign([
+                    axes(ax),
+                    xlabel(ax, this._xlabel),
+                    ylabel(ax, this._ylabel),
+                    text(
+                        ax, 0.5, 0.5,
+                        `lengths of x (${this._xDataset.length}) and y (${this._yDataset.length}) differ`,
+                        { units: 'normalized', horizontalAlignment: 'center', fontSize: 20, color: 'red' }
+                    )
+                ].join(''))
+                return
+            }
+
             if (!this._fitChecked) {
                 variables.svgInnerHTML.assign([
                     axes(ax),
