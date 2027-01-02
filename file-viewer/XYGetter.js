@@ -23,9 +23,15 @@ export default class {
         /** @type {boolean} */
         this._keepXlimChecked
         variables.keepXlimChecked.prependListener(arg => { this._keepXlimChecked = arg })
+        /** @type {boolean} */
+        this._keepYlimChecked
+        variables.keepYlimChecked.prependListener(arg => { this._keepYlimChecked = arg })
         /** @type {string} x key of the data drawn last */
         this._xlabel
         variables.xlabel.prependListener(arg => { this._xlabel = arg })
+        /** @type {string} y key of the data drawn last */
+        this._ylabel
+        variables.ylabel.prependListener(arg => { this._ylabel = arg })
         /** @type {string} */
         this._xkeyText
         variables.xkeyText.addListener(arg => {
@@ -83,10 +89,12 @@ export default class {
                 variables.xDataset.assign(data.x)
                 variables.yDataset.assign(data.y)
                 variables.yFitDataset.assign(yFit)
-                // evaluated before xlabel is assigned below.
-                // limits of another x key are meaningless, so they are not kept
+                // evaluated before xlabel and ylabel are assigned below.
+                // limits of another key are meaningless, so they are not kept
                 const keepXlim = this._keepXlimChecked && this._xlabel === xkeyText
                     && this._xminValue && this._xmaxValue
+                const keepYlim = this._keepYlimChecked && this._ylabel === ykeyText
+                    && this._yminValue && this._ymaxValue
                 variables.xlabel.assign(xkeyText)
                 variables.ylabel.assign(ykeyText)
                 // limits from the data only: the fit can run far off outside the fitted range
@@ -95,9 +103,12 @@ export default class {
                     variables.xminValue.assign(xlim[0].toString())
                     variables.xmaxValue.assign(xlim[1].toString())
                 }
-                const ylim = bounds(data.y)
-                variables.yminValue.assign(ylim[0].toString())
-                variables.ymaxValue.assign(ylim[1].toString())
+                // kept limits are assigned again, because XYDrawer.js redraws on the assignment
+                const ylim = keepYlim
+                    ? [this._yminValue, this._ymaxValue]
+                    : bounds(data.y).map(y => y.toString())
+                variables.yminValue.assign(ylim[0])
+                variables.ymaxValue.assign(ylim[1])
             }).catch(() => {
                 if (requestId !== this._requestId) return
                 variables.divInnerText.assign('failed to get')

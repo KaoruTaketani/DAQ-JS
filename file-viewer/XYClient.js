@@ -204,6 +204,17 @@ new XYGetter(variables)
 })(document.body.appendChild(document.createElement('label')));
 
 (element => {
+    (element => {
+        element.type = 'checkbox'
+        element.addEventListener('change', () => {
+            variables.keepYlimChecked.assign(element.checked)
+        })
+    })(element.appendChild(document.createElement('input')))
+    // keeps ylim when another file is selected, as long as the y key is the same
+    element.appendChild(document.createTextNode('keep ylim'));
+})(document.body.appendChild(document.createElement('label')));
+
+(element => {
     element.style.marginLeft = '208px'
     element.setAttribute('width', '400')
     element.setAttribute('height', '300')
