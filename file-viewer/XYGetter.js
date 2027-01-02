@@ -20,6 +20,12 @@ export default class {
         /** @type {string} */
         this._ymaxValue
         variables.ymaxValue.prependListener(arg => { this._ymaxValue = arg })
+        /** @type {boolean} */
+        this._keepXlimChecked
+        variables.keepXlimChecked.prependListener(arg => { this._keepXlimChecked = arg })
+        /** @type {string} x key of the data drawn last */
+        this._xlabel
+        variables.xlabel.prependListener(arg => { this._xlabel = arg })
         /** @type {string} */
         this._xkeyText
         variables.xkeyText.addListener(arg => {
@@ -77,12 +83,18 @@ export default class {
                 variables.xDataset.assign(data.x)
                 variables.yDataset.assign(data.y)
                 variables.yFitDataset.assign(yFit)
+                // evaluated before xlabel is assigned below.
+                // limits of another x key are meaningless, so they are not kept
+                const keepXlim = this._keepXlimChecked && this._xlabel === xkeyText
+                    && this._xminValue && this._xmaxValue
                 variables.xlabel.assign(xkeyText)
                 variables.ylabel.assign(ykeyText)
                 // limits from the data only: the fit can run far off outside the fitted range
-                const xlim = bounds(data.x)
-                variables.xminValue.assign(xlim[0].toString())
-                variables.xmaxValue.assign(xlim[1].toString())
+                if (!keepXlim) {
+                    const xlim = bounds(data.x)
+                    variables.xminValue.assign(xlim[0].toString())
+                    variables.xmaxValue.assign(xlim[1].toString())
+                }
                 const ylim = bounds(data.y)
                 variables.yminValue.assign(ylim[0].toString())
                 variables.ymaxValue.assign(ylim[1].toString())

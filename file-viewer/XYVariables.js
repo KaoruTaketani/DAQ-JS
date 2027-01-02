@@ -11,6 +11,8 @@ export default class extends SVGVariables {
         this.ykeyText = new ListenableString()
         // overlay `${ykeyText}Fit` as a line when true
         this.fitChecked = new ListenableBoolean()
+        // keep the current xlim when another file is selected
+        this.keepXlimChecked = new ListenableBoolean()
         // `${ykeyText}Fit` of the selected file, undefined if the file has none
         /** @type {import('../lib/ListenableObject.js').default<number[]|undefined>} */
         this.yFitDataset = new ListenableObject()
